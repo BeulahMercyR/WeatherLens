@@ -1,0 +1,516 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WeatherLens | Weather Analytics</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+header h1 {
+    font-size: 38px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+header p {
+    color: #dbeafe;
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.section-title {
+    color: #0f172a;
+    font-size: 25px;
+    margin-top: 35px;
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card h3 {
+    margin-top: 0;
+    color: #64748b;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.value {
+    font-size: 30px;
+    font-weight: bold;
+    color: #1d4ed8;
+}
+
+.status-card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 25px;
+}
+
+.status {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.normal {
+    color: #15803d;
+}
+
+.unusual {
+    color: #dc2626;
+}
+
+.alert {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-left: 5px solid #dc2626;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.chart-card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    margin-top: 22px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.chart-card h3 {
+    color: #334155;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+}
+
+select {
+    background: white;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button {
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+#message {
+    color: #64748b;
+    margin-top: 16px;
+}
+
+.info {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    margin-top: 25px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.info h3 {
+    color: #1d4ed8;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: #64748b;
+    background: #e2e8f0;
+    margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 30px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+
+    .status-card {
+        padding: 20px;
+    }
+
+    .status {
+        font-size: 23px;
+    }
+
+    .value {
+        font-size: 26px;
+    }
+}
+
+   </style>
+</head>
+
+<body>
+
+<header>
+    <h1>WeatherLens</h1>
+    <p>Live Weather Monitoring & Machine Learning Analytics</p>
+</header>
+
+<div class="container">
+
+<div class="card" style="margin-bottom: 25px;">
+    <h2>About WeatherLens</h2>
+    <p>
+        WeatherLens is a live weather analytics web application
+        that monitors weather conditions in Chennai, Trichy and
+        Coimbatore.
+    </p>
+    <p>
+        It uses Python, Flask, Pandas and the Isolation Forest
+        machine-learning algorithm to identify unusual weather
+        patterns from recent hourly weather data.
+    </p>
+    <p>
+        The dashboard displays live weather measurements,
+        machine-learning status, alerts and weather charts.
+    </p>
+</div>
+
+
+    
+<h2 class="section-title">Select City</h2>
+
+<div style="margin-bottom: 20px;">
+    <select id="citySelect" onchange="loadWeather()"
+        style="padding: 12px; font-size: 16px; border-radius: 8px;">
+        <option value="Chennai">Chennai</option>
+        <option value="Trichy">Trichy</option>
+        <option value="Coimbatore">Coimbatore</option>
+    </select>
+</div>
+
+
+    <div class="status-card">
+        <h2>Machine Learning Weather Analysis</h2>
+
+        <div id="weatherStatus" class="status">
+            Loading...
+        </div>
+
+        <p>Model: Isolation Forest</p>
+
+        <button onclick="loadWeather()">Refresh Weather</button>
+
+        <p id="message">Connecting to live weather...</p>
+
+        <div id="alertBox" class="alert">
+            Unusual weather conditions detected!
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Temperature</h3>
+            <div class="value" id="temperature">-- °C</div>
+        </div>
+
+        <div class="card">
+            <h3>Humidity</h3>
+            <div class="value" id="humidity">-- %</div>
+        </div>
+
+        <div class="card">
+            <h3>Rainfall</h3>
+            <div class="value" id="rainfall">-- mm</div>
+        </div>
+
+        <div class="card">
+            <h3>Wind Speed</h3>
+            <div class="value" id="wind">-- km/h</div>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Weather Charts</h2>
+
+    <div class="chart-card">
+        <h3>Hourly Temperature - Chennai</h3>
+        <canvas id="temperatureChart" width="900" height="300"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Hourly Rainfall - Chennai</h3>
+        <canvas id="rainfallChart" width="900" height="300"></canvas>
+    </div>
+
+    <div class="info">
+        <h3>Machine Learning Information</h3>
+
+        <p><b>Model:</b> <span id="model">--</span></p>
+
+        <p><b>Historical records:</b>
+            <span id="history">--</span>
+        </p>
+
+        <p><b>Last update:</b>
+            <span id="updated">--</span>
+        </p>
+    </div>
+
+</div>
+
+<footer>
+    WeatherLens | Live Weather Analytics Project
+</footer>
+
+<script>
+async function loadWeather() {
+    const status = document.getElementById("weatherStatus");
+    const message = document.getElementById("message");
+    const alertBox = document.getElementById("alertBox");
+
+    status.textContent = "Loading...";
+    status.className = "status";
+    message.textContent = "Fetching live weather...";
+    alertBox.style.display = "none";
+
+    try {
+        
+
+const city = document.getElementById("citySelect").value;
+
+const response = await fetch(
+    "http://127.0.0.1:5001/live-weather?city=" + city
+);
+
+const data = await response.json();
+
+if (!response.ok || data.error) {
+    throw new Error(data.error || "API error");
+}
+
+
+        document.getElementById("temperature").textContent =
+            data.temperature + " °C";
+
+        document.getElementById("humidity").textContent =
+            data.humidity + " %";
+
+        document.getElementById("rainfall").textContent =
+            data.rainfall + " mm";
+
+        document.getElementById("wind").textContent =
+            data.wind_speed + " km/h";
+
+      status.textContent =
+    data.city + " Weather Status: " + data.status;
+
+        if (data.status === "Unusual") {
+            status.classList.add("unusual");
+            alertBox.style.display = "block";
+        } else {
+            status.classList.add("normal");
+        }
+
+        document.getElementById("model").textContent =
+            data.model;
+
+        document.getElementById("history").textContent =
+            data.history_hours + " hourly records";
+
+        document.getElementById("updated").textContent =
+            data.updated;
+
+        message.textContent =
+            "Live weather and ML analysis loaded successfully.";
+
+    } catch (error) {
+        status.textContent = "Unable to load weather";
+        status.className = "status unusual";
+
+        message.textContent =
+            "Make sure live_ml_api.py is running. " +
+            error.message;
+    }
+}
+
+async function loadCharts() {
+    try {
+        const url =
+            "https://api.open-meteo.com/v1/forecast" +
+            "?latitude=13.0827" +
+            "&longitude=80.2707" +
+            "&hourly=temperature_2m,precipitation" +
+            "&past_days=1" +
+            "&forecast_days=1" +
+            "&timezone=Asia%2FKolkata";
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const times = data.hourly.time.slice(-24);
+        const temperatures =
+            data.hourly.temperature_2m.slice(-24);
+        const rainfall =
+            data.hourly.precipitation.slice(-24);
+
+        drawChart(
+            "temperatureChart",
+            temperatures,
+            "Temperature (°C)"
+        );
+
+        drawChart(
+            "rainfallChart",
+            rainfall,
+            "Rainfall (mm)"
+        );
+
+    } catch (error) {
+        console.log("Chart data error:", error);
+    }
+}
+
+function drawChart(canvasId, values, label) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.width;
+    const height = canvas.height;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const padding = 45;
+    const chartWidth = width - padding * 2;
+    const chartHeight = height - padding * 2;
+
+    const maxValue = Math.max(...values, 1) + 5;
+
+    // Draw horizontal grid lines
+    ctx.strokeStyle = "#dbe5f1";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 5; i++) {
+        const y = padding + (chartHeight / 5) * i;
+
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+    }
+
+    // Draw chart line
+    ctx.strokeStyle = "#2878c7";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+
+    values.forEach((value, index) => {
+        const x = padding +
+            (chartWidth / (values.length - 1)) * index;
+
+        const y = height - padding -
+            (value / maxValue) * chartHeight;
+
+        if (index === 0) {
+            ctx.moveTo(x, y);
+        } else {
+            ctx.lineTo(x, y);
+        }
+    });
+
+    ctx.stroke();
+
+    // Draw chart points
+    values.forEach((value, index) => {
+        const x = padding +
+            (chartWidth / (values.length - 1)) * index;
+
+        const y = height - padding -
+            (value / maxValue) * chartHeight;
+
+        ctx.fillStyle = "#163b72";
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Chart label
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "16px Arial";
+    ctx.fillText(label, 15, 25);
+}
+
+loadWeather();
+loadCharts();
+</script>
+
+</body>
+</html>

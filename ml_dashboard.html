@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherLens ML Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef4ff;
+            margin: 0;
+            padding: 25px;
+            color: #183153;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1769aa;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #60758c;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #d4e0ef;
+        }
+
+        .card h3 {
+            color: #1769aa;
+            margin-top: 0;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #167b48;
+        }
+
+        .unusual {
+            color: #d35400;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #dce5ef;
+            text-align: center;
+        }
+
+        th {
+            background: #1769aa;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            margin: 20px;
+            font-weight: bold;
+        }
+    </style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>🌦 WeatherLens ML Dashboard</h1>
+    <p class="subtitle">Machine Learning Weather Anomaly Detection</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Weather Records</h3>
+            <h2 id="recordCount">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Normal Records</h3>
+            <h2 id="normalCount">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <h3>Unusual Records</h3>
+            <h2 id="unusualCount">Loading...</h2>
+        </div>
+    </div>
+
+    <p class="message" id="message">Connecting to Python ML API...</p><div id="alerts" style="
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+    display: none;
+">
+    <h2>⚠️ Unusual Weather Alerts</h2>
+    <ul id="alertList"></ul>
+</div>
+
+
+
+  <h2>Normal vs Unusual Weather</h2>
+
+  <canvas id="weatherChart" width="400" height="200"></canvas>
+  
+  <h2>Weather Data and ML Results</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Record</th>
+                <th>Temperature</th>
+                <th>Humidity</th>
+                <th>Rainfall</th>
+                <th>ML Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="weatherTable"></tbody>
+    </table>
+
+</div>
+
+<script>
+async function loadWeatherData() {
+    try {
+        const response = await fetch("http://127.0.0.1:5000/weather");
+        const data = await response.json();
+
+        let normal = 0;
+        let unusual = 0;
+
+        const table = document.getElementById("weatherTable");
+        table.innerHTML = "";
+        document.getElementById("alertList").innerHTML = "";
+        document.getElementById("alerts").style.display = "none";
+
+        data.forEach((record, index) => {
+            if (record.Status === "Normal") {
+                normal++;
+        } else {
+            unusual++;
+
+    const alertItem = document.createElement("li");
+    alertItem.textContent =
+        "Record " + (index + 1) +
+        " — Temperature: " + record.Temperature +
+        "°C, Humidity: " + record.Humidity +
+        "%, Rainfall: " + record.Rainfall + " mm";
+
+    document.getElementById("alertList").appendChild(alertItem);
+}
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${record.Temperature} °C</td>
+                <td>${record.Humidity} %</td>
+                <td>${record.Rainfall} mm</td>
+                <td class="${record.Status === "Unusual" ? "status unusual" : "status"}">
+                    ${record.Status}
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+
+        document.getElementById("recordCount").textContent = data.length;
+        document.getElementById("normalCount").textContent = normal;
+        document.getElementById("unusualCount").textContent = unusual;
+if (unusual > 0) {
+    document.getElementById("alerts").style.display = "block";
+}
+
+        drawWeatherChart(data);
+
+        document.getElementById("message").textContent =
+            "Successfully connected to Python ML API!";
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Could not connect. Please check that Flask server is running.";
+    }
+}
+
+function drawWeatherChart(data) {
+    const canvas = document.getElementById("weatherChart");
+    const ctx = canvas.getContext("2d");
+
+    let normal = 0;
+    let unusual = 0;
+
+    data.forEach(record => {
+        if (record.Status === "Normal") {
+            normal++;
+        } else {
+            unusual++;
+        }
+    });
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Chart title
+    ctx.font = "16px Arial";
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillText("Weather Records", 120, 25);
+
+    // Normal bar
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(90, 60, 70, normal * 8);
+
+    // Unusual bar
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(230, 60, 70, unusual * 8);
+
+    // Labels and values
+    ctx.fillStyle = "#111827";
+    ctx.font = "14px Arial";
+
+    ctx.fillText("Normal", 95, 180);
+    ctx.fillText(normal, 115, 50);
+
+    ctx.fillText("Unusual", 230, 180);
+    ctx.fillText(unusual, 255, 50);
+}
+loadWeatherData();
+</script>
+
+</body>
+</html>

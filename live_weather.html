@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherLens Live Weather</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #d9f0ff, #f5f9ff);
+    margin: 0;
+    padding: 25px;
+    color: #18324d;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+h1, .subtitle {
+    text-align: center;
+}
+
+select, button {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #b5cde0;
+    font-size: 16px;
+}
+
+button {
+    background: #1976d2;
+    color: white;
+    cursor: pointer;
+    border: none;
+}
+
+.controls {
+    text-align: center;
+    margin: 25px 0;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px #0001;
+}
+
+.card h3 {
+    margin-top: 0;
+    color: #47708f;
+}
+
+.value {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.info {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+#message {
+    text-align: center;
+    margin: 20px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🌦️ WeatherLens Live Weather</h1>
+<p class="subtitle">Real-time weather information</p>
+
+<div class="controls">
+    <select id="city">
+        <option value="13.0827,80.2707">Chennai</option>
+        <option value="10.7905,78.7047">Trichy</option>
+        <option value="11.0168,76.9558">Coimbatore</option>
+    </select>
+
+    <button onclick="getWeather()">Get Weather</button>
+</div>
+
+<p id="message">Loading live weather...</p>
+
+<div class="cards">
+    <div class="card">
+        <h3>🌡️ Temperature</h3>
+        <div class="value" id="temperature">-- °C</div>
+    </div>
+
+    <div class="card">
+        <h3>💧 Humidity</h3>
+        <div class="value" id="humidity">-- %</div>
+    </div>
+
+    <div class="card">
+        <h3>🌧️ Rain</h3>
+        <div class="value" id="rain">-- mm</div>
+    </div>
+
+    <div class="card">
+        <h3>💨 Wind Speed</h3>
+        <div class="value" id="wind">-- km/h</div>
+    </div>
+</div>
+
+<div class="info">
+    <h2 id="weatherCondition">Weather condition: --</h2>
+    <p id="updated">Waiting for weather data...</p>
+</div>
+
+</div>
+
+<script>
+async function getWeather() {
+    const cityValue = document.getElementById("city").value;
+    const coordinates = cityValue.split(",");
+
+    const latitude = coordinates[0];
+    const longitude = coordinates[1];
+
+    document.getElementById("message").textContent =
+        "Getting live weather...";
+
+    try {
+        const url =
+            "https://api.open-meteo.com/v1/forecast" +
+            "?latitude=" + latitude +
+            "&longitude=" + longitude +
+            "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code" +
+            "&timezone=auto";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Weather data could not be loaded.");
+        }
+
+        const data = await response.json();
+        const weather = data.current;
+
+        document.getElementById("temperature").textContent =
+            weather.temperature_2m + " °C";
+
+        document.getElementById("humidity").textContent =
+            weather.relative_humidity_2m + " %";
+
+        document.getElementById("rain").textContent =
+            weather.precipitation + " mm";
+
+        document.getElementById("wind").textContent =
+            weather.wind_speed_10m + " km/h";
+
+        document.getElementById("weatherCondition").textContent =
+            "Weather condition: " + getCondition(weather.weather_code);
+
+        document.getElementById("updated").textContent =
+            "Last updated: " + weather.time;
+
+        document.getElementById("message").textContent =
+            "Live weather loaded successfully!";
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Could not load weather. Please check your internet connection.";
+    }
+}
+
+function getCondition(code) {
+    if (code === 0) return "Clear sky";
+    if ([1, 2, 3].includes(code)) return "Partly cloudy";
+    if ([45, 48].includes(code)) return "Fog";
+    if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+    if ([61, 63, 65, 66, 67].includes(code)) return "Rain";
+    if ([71, 73, 75, 77].includes(code)) return "Snow";
+    if ([80, 81, 82].includes(code)) return "Rain showers";
+    if ([95, 96, 99].includes(code)) return "Thunderstorm";
+    return "Unknown condition";
+}
+
+getWeather();
+</script>
+
+</body>
+</html>

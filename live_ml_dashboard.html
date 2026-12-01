@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherLens - Live ML Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef4ff;
+            color: #1e293b;
+        }
+
+        header {
+            background: #163b72;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px #00000015;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .normal {
+            color: #16803c;
+        }
+
+        .unusual {
+            color: #d62828;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px #00000015;
+        }
+
+        .card h3 {
+            color: #64748b;
+            margin-top: 0;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #163b72;
+        }
+
+        .info {
+            background: white;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        button {
+            background: #163b72;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #24549a;
+        }
+
+        #message {
+            margin-top: 15px;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>WeatherLens</h1>
+    <p>Live Weather Monitoring with Machine Learning</p>
+</header>
+
+<div class="container">
+
+    <div class="status-card">
+        <h2>Chennai Live Weather Analysis</h2>
+
+        <div id="weatherStatus" class="status">
+            Loading...
+        </div>
+
+        <p id="modelInfo">Machine Learning Model: Isolation Forest</p>
+
+        <button onclick="loadWeather()">Refresh Weather</button>
+
+        <p id="message">Connecting to live weather API...</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Temperature</h3>
+            <div class="value" id="temperature">-- °C</div>
+        </div>
+
+        <div class="card">
+            <h3>Humidity</h3>
+            <div class="value" id="humidity">-- %</div>
+        </div>
+
+        <div class="card">
+            <h3>Rainfall</h3>
+            <div class="value" id="rainfall">-- mm</div>
+        </div>
+
+        <div class="card">
+            <h3>Wind Speed</h3>
+            <div class="value" id="wind">-- km/h</div>
+        </div>
+
+    </div>
+
+    <div class="info">
+        <h3>Machine Learning Information</h3>
+        <p><b>Model:</b> <span id="model">--</span></p>
+        <p><b>Historical weather records:</b> <span id="history">--</span></p>
+        <p><b>Last weather update:</b> <span id="updated">--</span></p>
+    </div>
+
+</div>
+
+<footer>
+    WeatherLens | Live Weather Analytics Project
+</footer>
+
+<script>
+    async function loadWeather() {
+        const message = document.getElementById("message");
+        const status = document.getElementById("weatherStatus");
+
+        message.textContent = "Fetching live weather and running ML model...";
+        status.textContent = "Loading...";
+        status.className = "status";
+
+        try {
+            const response = await fetch(
+                "http://127.0.0.1:5001/live-weather"
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                throw new Error(data.error || "API request failed");
+            }
+
+            document.getElementById("temperature").textContent =
+                data.temperature + " °C";
+
+            document.getElementById("humidity").textContent =
+                data.humidity + " %";
+
+            document.getElementById("rainfall").textContent =
+                data.rainfall + " mm";
+
+            document.getElementById("wind").textContent =
+                data.wind_speed + " km/h";
+
+            status.textContent = "Weather Status: " + data.status;
+
+            if (data.status === "Unusual") {
+                status.classList.add("unusual");
+            } else {
+                status.classList.add("normal");
+            }
+
+            document.getElementById("model").textContent =
+                data.model;
+
+            document.getElementById("history").textContent =
+                data.history_hours + " hourly records";
+
+            document.getElementById("updated").textContent =
+                data.updated;
+
+            message.textContent =
+                "Live weather data received successfully!";
+
+        } catch (error) {
+            status.textContent = "Unable to load weather";
+            status.className = "status unusual";
+
+            message.textContent =
+                "Please make sure live_ml_api.py is running. " +
+                error.message;
+        }
+    }
+
+    loadWeather();
+</script>
+
+</body>
+</html>
