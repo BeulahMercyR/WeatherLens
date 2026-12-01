@@ -348,7 +348,7 @@ async function loadWeather() {
 const city = document.getElementById("citySelect").value;
 
 const response = await fetch(
-    "http://127.0.0.1:5001/live-weather?city=" + city
+    "https://weatherlens-hjzo.onrender.com/live-weather?city=" + city
 );
 
 const data = await response.json();
